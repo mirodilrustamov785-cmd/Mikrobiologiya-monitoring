@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Monitor Pro</title>
+  <meta name="description" content="Расширенная веб-система для оценки знаний студентов, мониторинга и анализа результатов." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="shell topbar">
+    <div>
+      <p class="eyebrow">Автор: Ибрагимова Лола Мухаммаджановна</p>
+      <h1>Student Monitor Pro</h1>
+      <p class="subtitle">Полная панель для оценки студентов, выявления группы риска, анализа по группам и экспорта отчетов.</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="storageBadge" class="status-badge">Офлайн-режим</span>
+      <button id="seedDemoBtn" class="secondary">Демо-данные</button>
+      <button id="syncBtn">Синхронизация с облаком</button>
+    </div>
+  </header>
+
+  <main class="shell layout">
+    <section class="panel hero-grid">
+      <article class="metric-card primary">
+        <span>Количество записей</span>
+        <strong id="recordCount">0</strong>
+        <small>Все сохраненные записи мониторинга</small>
+      </article>
+      <article class="metric-card">
+        <span>Количество студентов</span>
+        <strong id="uniqueStudentCount">0</strong>
+        <small>Уникальные студенты</small>
+      </article>
+      <article class="metric-card">
+        <span>Средний балл</span>
+        <strong id="averageScore">0</strong>
+        <small>Общий показатель по текущей базе</small>
+      </article>
+      <article class="metric-card danger-soft">
+        <span>Группа риска</span>
+        <strong id="riskCount">0</strong>
+        <small>Требуется оперативная педагогическая поддержка</small>
+      </article>
+      <article class="metric-card success-soft">
+        <span>Высокий результат</span>
+        <strong id="excellentCount">0</strong>
+        <small>Результаты выше 86 баллов</small>
+      </article>
+      <article class="metric-card warning-soft">
+        <span>Лучшая группа</span>
+        <strong id="bestGroup">-</strong>
+        <small>Лидирующая группа по среднему баллу</small>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <section class="panel sticky-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Ввод и редактирование</p>
+            <h2>Запись студента</h2>
+          </div>
+          <span id="formModeBadge" class="small-badge">Новая запись</span>
+        </div>
+
+        <form id="studentForm" class="form-grid">
+          <input type="hidden" id="recordId" />
+
+          <label>ID студента
+            <input type="text" id="studentId" placeholder="Например: ADTI-2026-001" required />
+          </label>
+          <label>Ф.И.О.
+            <input type="text" id="fullName" placeholder="Полное имя студента" required />
+          </label>
+          <label>Группа
+            <input type="text" id="groupName" placeholder="Например: 2 курс, группа 101" required />
+          </label>
+          <label>Предмет
+            <input type="text" id="subject" placeholder="Например: Биофизика" required />
+          </label>
+          <label>Преподаватель
+            <input type="text" id="teacher" placeholder="Например: Каримова Д." />
+          </label>
+          <label>Семестр
+            <input type="text" id="semester" placeholder="Например: 2025/2026, 2 семестр" />
+          </label>
+          <label>Дата
+            <input type="date" id="recordDate" required />
+          </label>
+          <label>Статус
+            <select id="status">
+              <option value="Активный">Активный</option>
+              <option value="Повторный контроль">Повторный контроль</option>
+              <option value="Академическая задолженность">Академическая задолженность</option>
+              <option value="Под наблюдением">Под наблюдением</option>
+            </select>
+          </label>
+
+          <div class="scores-block full-span">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">Критерии оценки</p>
+                <h3>100-балльная система</h3>
+              </div>
+              <button type="button" id="calculateBtn" class="secondary">Рассчитать</button>
+            </div>
+
+            <div class="form-grid score-grid">
+              <label>Тест (30%)
+                <input type="number" id="testScore" min="0" max="100" value="0" required />
+              </label>
+              <label>Практика (25%)
+                <input type="number" id="practicalScore" min="0" max="100" value="0" required />
+              </label>
+              <label>Самостоятельная работа (15%)
+                <input type="number" id="independentScore" min="0" max="100" value="0" required />
+              </label>
+              <label>Посещаемость (10%)
+                <input type="number" id="attendanceScore" min="0" max="100" value="0" required />
+              </label>
+              <label>Промежуточный контроль (10%)
+                <input type="number" id="midtermScore" min="0" max="100" value="0" required />
+              </label>
+              <label>Итоговый контроль (10%)
+                <input type="number" id="finalScore" min="0" max="100" value="0" required />
+              </label>
+            </div>
+          </div>
+
+          <label class="full-span">Комментарий / педагогическая заметка
+            <textarea id="notes" rows="4" placeholder="Сильные и слабые стороны студента, рекомендации, план доработки..."></textarea>
+          </label>
+
+          <div class="result-box full-span">
+            <div>
+              <span>Общий балл</span>
+              <strong id="totalResult">0</strong>
+            </div>
+            <div>
+              <span>Категория</span>
+              <strong id="categoryResult">-</strong>
+            </div>
+            <div>
+              <span>Рекомендация</span>
+              <strong id="commentResult">-</strong>
+            </div>
+            <div class="full-span">
+              <span>Индикаторы риска</span>
+              <div id="flagResult" class="flag-list empty-text">Пока не выявлено</div>
+            </div>
+          </div>
+
+          <div class="actions full-span">
+            <button type="submit" id="saveBtn">Сохранить</button>
+            <button type="button" id="resetFormBtn" class="secondary">Отмена</button>
+            <button type="button" id="exportCsvBtn" class="secondary">Экспорт CSV</button>
+            <button type="button" id="exportJsonBtn" class="secondary">Резерв JSON</button>
+            <label class="import-label secondary">
+              Импорт JSON
+              <input type="file" id="importJsonInput" accept="application/json" hidden />
+            </label>
+            <button type="button" id="clearAllBtn" class="danger">Очистить базу</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="stack">
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Оперативное наблюдение</p>
+              <h2>Риски и рекомендации</h2>
+            </div>
+          </div>
+          <div id="attentionList" class="attention-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Поиск и сортировка</p>
+              <h2>Фильтры мониторинга</h2>
+            </div>
+          </div>
+          <div class="filters-grid">
+            <label>Поиск
+              <input type="search" id="searchInput" placeholder="По студенту, ID, группе или предмету..." />
+            </label>
+            <label>Группа
+              <select id="groupFilter">
+                <option value="">Все</option>
+              </select>
+            </label>
+            <label>Предмет
+              <select id="subjectFilter">
+                <option value="">Все</option>
+              </select>
+            </label>
+            <label>Категория
+              <select id="categoryFilter">
+                <option value="">Все</option>
+                <option value="Отлично">Отлично</option>
+                <option value="Хорошо">Хорошо</option>
+                <option value="Удовлетворительно">Удовлетворительно</option>
+                <option value="Группа риска">Группа риска</option>
+              </select>
+            </label>
+            <label>Сортировка
+              <select id="sortSelect">
+                <option value="date_desc">От новых дат к старым</option>
+                <option value="date_asc">От старых дат к новым</option>
+                <option value="score_desc">По убыванию баллов</option>
+                <option value="score_asc">По возрастанию баллов</option>
+                <option value="name_asc">По Ф.И.О. A–Z</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button id="resetFiltersBtn" class="secondary" type="button">Сбросить фильтры</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Основной журнал мониторинга</p>
+              <h2>Таблица студентов</h2>
+            </div>
+            <span id="tableSummary" class="small-badge">0 записей</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>ID</th>
+                  <th>Ф.И.О.</th>
+                  <th>Группа</th>
+                  <th>Предмет</th>
+                  <th>Балл</th>
+                  <th>Категория</th>
+                  <th>Посещаемость</th>
+                  <th>Статус</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="double-grid">
+          <section class="panel">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">Визуальный анализ</p>
+                <h2>Распределение категорий</h2>
+              </div>
+            </div>
+            <canvas id="categoryChart" height="220"></canvas>
+          </section>
+
+          <section class="panel">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">Визуальный анализ</p>
+                <h2>Средний балл по предметам</h2>
+              </div>
+            </div>
+            <canvas id="subjectChart" height="220"></canvas>
+          </section>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Отчет по группам</p>
+              <h2>Агрегированный анализ</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Группа</th>
+                  <th>Студенты</th>
+                  <th>Средний балл</th>
+                  <th>Количество рисков</th>
+                  <th>Высокий результат</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody id="groupSummaryBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
